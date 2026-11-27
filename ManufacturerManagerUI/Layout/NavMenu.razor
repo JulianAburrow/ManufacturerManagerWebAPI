@@ -1,10 +1,17 @@
-﻿<MudNavMenu>
-    <MudNavLink Href="">Home</MudNavLink>
-    @* <MudNavLink Href="/search">Search</MudNavLink> *@
-    <MudNavLink Href="/manufacturers/index">Manufacturers</MudNavLink>
-    <MudNavLink Href="/widgets/index">Widgets</MudNavLink>
-    <MudNavGroup Title="Admin" Expanded="false">
-        <MudNavLink Href="/colours/index">Colours</MudNavLink>
-        <MudNavLink Href="/colourjustifications/index">Colour Justifications</MudNavLink>
-    </MudNavGroup>
-</MudNavMenu>
+﻿<AuthorizeView Policy="@Permissions.CanView">
+    <Authorized>
+        <MudNavMenu>
+            <MudNavLink Href="">Home</MudNavLink>
+            <MudNavLink Href="/manufacturers/index">Manufacturers</MudNavLink>
+            <MudNavLink Href="/widgets/index">Widgets</MudNavLink>
+            <AuthorizeView Policy="@Permissions.CanAdmin">
+                <Authorized Context="canAdminContext">
+                    <MudNavGroup Title="Admin" Expanded="false">
+                        <MudNavLink Href="/colours/index">Colours</MudNavLink>
+                        <MudNavLink Href="/colourjustifications/index">Colour Justifications</MudNavLink>
+                    </MudNavGroup>
+                </Authorized>
+            </AuthorizeView>
+        </MudNavMenu>
+    </Authorized>
+</AuthorizeView>

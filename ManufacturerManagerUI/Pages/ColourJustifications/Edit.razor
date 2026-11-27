@@ -3,41 +3,49 @@
 
 <PageTitle>Colour Justification</PageTitle>
 
-@if (ColourJustificationDTO == null)
-{
-    <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Colour Justification...</MudAlert>
-    return;
-}
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
 
-@if (ColourJustificationDTO.WidgetCount > 0)
-{
-    {
-        <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Cannot edit colour justification @ColourJustificationDTO.Justification as it has Widgets associated with it.</MudAlert>
-        <br />
-        <a href="/colourjustifications/index" class="btn btn-secondary">Back to List</a>
-        return;
-    }
-}
+        @if (ColourJustificationDTO == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Colour Justification...</MudAlert>
+            return;
+        }
 
-@if (ColourJustificationExists)
-{
-    <ColourJustificationExistsWarningComponent ColourJustification="@ColourJustificationDTO.Justification" />
-}
+        @if (ColourJustificationDTO.WidgetCount > 0)
+        {
+            {
+                <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Cannot edit colour justification @ColourJustificationDTO.Justification as it has Widgets associated with it.</MudAlert>
+                <br />
+                <a href="/colourjustifications/index" class="btn btn-secondary">Back to List</a>
+                return;
+            }
+        }
 
-<EditForm Model="@ColourJustificationDTO" OnValidSubmit="UpdateColourJustification">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+        @if (ColourJustificationExists)
+        {
+            <ColourJustificationExistsWarningComponent ColourJustification="@ColourJustificationDTO.Justification" />
+        }
 
-    <MudGrid>
-        <MudItem sm="7">
-            <MudCard>
-                <CreateEditColourJustificationComponent ColourJustificationDTO="ColourJustificationDTO" />
-                <MudCardActions>
-                    <input type="submit" class="btn btn-primary" value="Update" />
-                    &nbsp;
-                    <a href="/colourjustifications/index" class="btn btn-secondary">Cancel</a>
-                </MudCardActions>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
-</EditForm>
+        <EditForm Model="@ColourJustificationDTO" OnValidSubmit="UpdateColourJustification" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditColourJustificationComponent ColourJustificationDTO="ColourJustificationDTO" />
+                        <MudCardActions>
+                            <input type="submit" class="btn btn-primary" value="Update" />
+                            &nbsp;
+                            <a href="/colourjustifications/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

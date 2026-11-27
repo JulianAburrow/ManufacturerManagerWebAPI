@@ -3,26 +3,33 @@
 
 <PageTitle>Create Manufacturer</PageTitle>
 
-@if (ManufacturerExists)
-{
-    <ManufacturerExistsWarningComponent ManufacturerName="@ManufacturerDTO.Name" />
-}
+<AuthorizeView Policy="@Permissions.CanEdit">
+    <Authorized>
 
-<EditForm Model="@ManufacturerDTO" OnValidSubmit="@CreateManufacturer">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+        @if (ManufacturerExists)
+        {
+            <ManufacturerExistsWarningComponent ManufacturerName="@ManufacturerDTO.Name" />
+        }
 
-    <MudGrid>
-        <MudItem sm="7">
-            <MudCard>
-                <CreateEditManufacturerComponent ManufacturerDTO="@ManufacturerDTO" ManufacturerStatusDTOs="@ManufacturerStatusDTOs" />
-                <MudCardActions>
-                    <button type="submit" class="btn btn-primary">Create</button>
-                    &nbsp;
-                    <a href="/manufacturers/index" class="btn btn-secondary">Cancel</a>
-                </MudCardActions>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
+        <EditForm Model="@ManufacturerDTO" OnValidSubmit="@CreateManufacturer" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
 
-</EditForm>
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditManufacturerComponent ManufacturerDTO="@ManufacturerDTO" ManufacturerStatusDTOs="@ManufacturerStatusDTOs" />
+                        <MudCardActions>
+                            <button type="submit" class="btn btn-primary">Create</button>
+                            &nbsp;
+                            <a href="/manufacturers/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

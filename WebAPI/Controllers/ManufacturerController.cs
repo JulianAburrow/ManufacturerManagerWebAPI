@@ -2,11 +2,13 @@
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class ManufacturerController(IManufacturerHandler manufacturerHandler, IWidgetHandler widgetHandler) : ControllerBase
 {
     private readonly IManufacturerHandler _manufacturerHandler = manufacturerHandler;
     private readonly IWidgetHandler _widgetHandler = widgetHandler;
 
+    [Authorize(Policy = Permissions.CanView)]
     [HttpGet]
     public async Task<ActionResult<List<ManufacturerDTO>>> GetManufacturers()
     {
@@ -14,6 +16,7 @@ public class ManufacturerController(IManufacturerHandler manufacturerHandler, IW
         return Ok(manufacturers);
     }
 
+    [Authorize(Policy = Permissions.CanView)]
     [HttpGet("{id}")]
     public async Task<ActionResult<ManufacturerDTO>> GetManufacturer(int id)
     {
@@ -21,18 +24,21 @@ public class ManufacturerController(IManufacturerHandler manufacturerHandler, IW
         return result is ManufacturerDTO dto ? Ok(dto) : NotFound();
     }
 
+    [Authorize(Policy = Permissions.CanEdit)]
     [HttpPost]
     public async Task<ActionResult> CreateManufacturer(ManufacturerDTO manufacturerDTO)
     {
         return await _manufacturerHandler.CreateManufacturerAsync(manufacturerDTO);
     }
 
+    [Authorize(Policy = Permissions.CanEdit)]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateManufacturer(int id, ManufacturerDTO manufacturerDTO)
     {
         return await _manufacturerHandler.UpdateManufacturerAsync(id, manufacturerDTO);
     }
 
+    [Authorize(Policy = Permissions.CanView)]
     [HttpGet("{id}/widgets")]
     public async Task<ActionResult<List<WidgetDTO>>> GetWidgetsForManufacturer(int id)
     {

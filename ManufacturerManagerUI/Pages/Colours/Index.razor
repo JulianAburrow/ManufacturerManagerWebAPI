@@ -3,56 +3,63 @@
 
 <PageTitle>Colours</PageTitle>
 
-<a href="/colour/create" class="btn btn-primary">Create Colour</a>
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
 
-<br />
-<br />
+        <a href="/colour/create" class="btn btn-primary">Create Colour</a>
 
-@if (ColourDTOs == null)
-{
-    <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Colours...</MudAlert>
-    return;
-}
+        <br />
+        <br />
 
-@if (ColourDTOs.Count == 0)
-{
-    <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Center">No Colours found.</MudAlert>
-    return;
-}
+        @if (ColourDTOs == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Colours...</MudAlert>
+            return;
+        }
 
-<MudTable Items="ColourDTOs"
-          SortLabel="SortBy"
-          Hover
-          RowsPerPage="10"
-          FixedHeader
-          Height="700">
-    <HeaderContent>
-        <MudTh title="Sort by Justification">
-            <MudTableSortLabel SortBy="new Func<ColourDTO, object>(x => x.Name)">
-                Name
-            </MudTableSortLabel>
-        </MudTh>
-        <MudTh title="Sort by Widget Count">
-            <MudTableSortLabel SortBy="new Func<ColourDTO, object>(x => x.WidgetCount)">
-                Widgets
-            </MudTableSortLabel>
-        </MudTh>
-        <MudTh></MudTh>
-    </HeaderContent>
-    <RowTemplate>
-        <MudTd>@context.Name</MudTd>
-        <MudTd>@context.WidgetCount</MudTd>
-        <MudTd>
-            <a class="btn btn-primary" href="/colour/view/@context.ColourId">View</a>
-            @if (context.WidgetCount == 0)
-            {
-                @:&nbsp;
-                <a class="btn btn-primary" href="/colour/edit/@context.ColourId">Edit</a>
-            }
-        </MudTd>
-    </RowTemplate>
-    <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100, int.MaxValue }" />
-    </PagerContent>
-</MudTable>
+        @if (ColourDTOs.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Center">No Colours found.</MudAlert>
+            return;
+        }
 
+        <MudTable Items="ColourDTOs"
+                  SortLabel="SortBy"
+                  Hover
+                  RowsPerPage="10"
+                  FixedHeader
+                  Height="700">
+            <HeaderContent>
+                <MudTh title="Sort by Justification">
+                    <MudTableSortLabel SortBy="new Func<ColourDTO, object>(x => x.Name)">
+                        Name
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh title="Sort by Widget Count">
+                    <MudTableSortLabel SortBy="new Func<ColourDTO, object>(x => x.WidgetCount)">
+                        Widgets
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate Context="rowContext">
+                <MudTd>@rowContext.Name</MudTd>
+                <MudTd>@rowContext.WidgetCount</MudTd>
+                <MudTd>
+                    <a class="btn btn-primary" href="/colour/view/@rowContext.ColourId">View</a>
+                    @if (rowContext.WidgetCount == 0)
+                    {
+                        @:&nbsp;
+                        <a class="btn btn-primary" href="/colour/edit/@rowContext.ColourId">Edit</a>
+                    }
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100, int.MaxValue }" />
+            </PagerContent>
+        </MudTable>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

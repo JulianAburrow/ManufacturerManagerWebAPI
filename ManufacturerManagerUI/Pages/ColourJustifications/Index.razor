@@ -3,57 +3,66 @@
 
 <PageTitle>Colour Justifications</PageTitle>
 
-<a href="/colourjustification/create" class="btn btn-primary">Create Colour Justification</a>
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
 
-<br />
-<br />
+        <a href="/colourjustification/create" class="btn btn-primary">Create Colour Justification</a>
 
-@if (ColourJustificationDTOs == null)
-{
-    <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Colour Justifications...</MudAlert>
-    return;
-}
+        <br />
+        <br />
 
-@if (ColourJustificationDTOs.Count == 0)
-{
-    <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Center">No Colour Justifications found.</MudAlert>
-    return;
-}
+        @if (ColourJustificationDTOs == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Colour Justifications...</MudAlert>
+            return;
+        }
 
-<MudTable Items="ColourJustificationDTOs"
-          SortLabel="SortBy"
-          Hover
-          RowsPerPage="10"
-          FixedHeader
-          Height="700">
-    <HeaderContent>
-        <MudTh title="Sort by Justification">
-            <MudTableSortLabel SortBy="new Func<ColourJustificationDTO, object>(x => x.Justification)">
-                Justification
-            </MudTableSortLabel>
-        </MudTh>
-        <MudTh title="Sort by Widget Count">
-            <MudTableSortLabel SortBy="new Func<ColourJustificationDTO, object>(x => x.WidgetCount)">
-                Widgets
-            </MudTableSortLabel>
-        </MudTh>
-        <MudTh></MudTh>
-    </HeaderContent>
-    <RowTemplate>
-        <MudTd>@context.Justification</MudTd>
-        <MudTd>@context.WidgetCount</MudTd>
-        <MudTd>
-            <a class="btn btn-primary" href="/colourjustification/view/@context.ColourJustificationId">View</a>
-            @if (context.WidgetCount == 0)
-            {
-                @:&nbsp;
-                <a class="btn btn-primary" href="/colourjustification/edit/@context.ColourJustificationId">Edit</a>
-            }            
-        </MudTd>
-    </RowTemplate>
-    <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100, int.MaxValue }" />
-    </PagerContent>
-</MudTable>
+        @if (ColourJustificationDTOs.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Center">No Colour Justifications found.</MudAlert>
+            return;
+        }
+
+        <MudTable Items="ColourJustificationDTOs"
+                  SortLabel="SortBy"
+                  Hover
+                  RowsPerPage="10"
+                  FixedHeader
+                  Height="700">
+            <HeaderContent>
+                <MudTh title="Sort by Justification">
+                    <MudTableSortLabel SortBy="new Func<ColourJustificationDTO, object>(x => x.Justification)">
+                        Justification
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh title="Sort by Widget Count">
+                    <MudTableSortLabel SortBy="new Func<ColourJustificationDTO, object>(x => x.WidgetCount)">
+                        Widgets
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate Context="rowContext">
+                <MudTd>@rowContext.Justification</MudTd>
+                <MudTd>@rowContext.WidgetCount</MudTd>
+                <MudTd>
+                    <a class="btn btn-primary" href="/colourjustification/view/@rowContext.ColourJustificationId">View</a>
+                    @if (rowContext.WidgetCount == 0)
+                    {
+                        @:&nbsp;
+                        <a class="btn btn-primary" href="/colourjustification/edit/@rowContext.ColourJustificationId">Edit</a>
+                    }            
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100, int.MaxValue }" />
+            </PagerContent>
+        </MudTable>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>
+
 
 

@@ -3,31 +3,38 @@
 
 <PageTitle>Create Widget</PageTitle>
 
-@if (WidgetExists)
-{
-    <WidgetExistsWarningComponent WidgetName="@WidgetDTO.Name" />
-}
+<AuthorizeView Policy="@Permissions.CanEdit">
+    <Authorized>
 
-<EditForm Model="@WidgetDTO" OnValidSubmit="CreateWidget">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+        @if (WidgetExists)
+        {
+            <WidgetExistsWarningComponent WidgetName="@WidgetDTO.Name" />
+        }
 
-    <MudGrid>
-        <MudItem sm="7">
-            <MudCard>
-                <CreateUpdateWidgetComponent
-                    WidgetDTO="@WidgetDTO"
-                    ManufacturerDTOs="@ManufacturerDTOs"
-                    WidgetStatusDTOs="@WidgetStatusDTOs"
-                    ColourDTOs="@ColourDTOs"
-                    ColourJustificationDTOs="@ColourJustificationDTOs"/>
-                <MudCardActions>
-                    <input type="submit" class="btn btn-primary" value="Create" />
-                    &nbsp;
-                    <a href="/widgets/index" class="btn btn-secondary">Cancel</a>
-                </MudCardActions>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
-    
-</EditForm>
+        <EditForm Model="@WidgetDTO" OnValidSubmit="CreateWidget" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateUpdateWidgetComponent
+                            WidgetDTO="@WidgetDTO"
+                            ManufacturerDTOs="@ManufacturerDTOs"
+                            WidgetStatusDTOs="@WidgetStatusDTOs"
+                            ColourDTOs="@ColourDTOs"
+                            ColourJustificationDTOs="@ColourJustificationDTOs"/>
+                        <MudCardActions>
+                            <input type="submit" class="btn btn-primary" value="Create" />
+                            &nbsp;
+                            <a href="/widgets/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>    
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

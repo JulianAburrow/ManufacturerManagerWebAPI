@@ -1,14 +1,28 @@
-﻿namespace ManufacturerManagerUI.Pages;
+﻿using Microsoft.AspNetCore.Components.Authorization;
+
+namespace ManufacturerManagerUI.Pages;
 
 public partial class Home
 {
-    protected override void OnInitialized()
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        base.OnInitialized();
-        MainLayout.SetHeaderValue("Home");
-        MainLayout.SetBreadCrumbs(
-        [
-            GetHomeBreadcrumbItem(true),
+        await base.OnInitializedAsync();
+
+        if (AuthenticationStateTask is null)
+            return;
+
+        var authState = await AuthenticationStateTask;
+
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            MainLayout.SetHeaderValue("Home");
+            MainLayout.SetBreadCrumbs(
+            [
+                GetHomeBreadcrumbItem(true),
         ]);
+        }
     }
 }

@@ -3,31 +3,39 @@
 
 <PageTitle>Edit Manufacturer</PageTitle>
 
-@if (ManufacturerDTO == null)
-{
-    <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Manufacturer...</MudAlert>
-    return;
-}
+<AuthorizeView Policy="@Permissions.CanEdit">
+    <Authorized>
 
-@if (ManufacturerExists)
-{
-    <ManufacturerExistsWarningComponent ManufacturerName="@ManufacturerDTO.Name" />
-}
+        @if (ManufacturerDTO == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Manufacturer...</MudAlert>
+            return;
+        }
 
-<EditForm Model="@ManufacturerDTO" OnValidSubmit="@UpdateManufacturer">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+        @if (ManufacturerExists)
+        {
+            <ManufacturerExistsWarningComponent ManufacturerName="@ManufacturerDTO.Name" />
+        }
 
-    <MudGrid>
-        <MudItem sm="7">
-            <MudCard>
-                <CreateEditManufacturerComponent ManufacturerDTO="@ManufacturerDTO" ManufacturerStatusDTOs="@ManufacturerStatusDTOs" />
-                <MudCardActions>
-                    <input type="submit" class="btn btn-primary" value="Update" />
-                    &nbsp;
-                    <a href="/manufacturers/index" class="btn btn-secondary">Cancel</a>
-                </MudCardActions>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
-</EditForm>
+        <EditForm Model="@ManufacturerDTO" OnValidSubmit="@UpdateManufacturer" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditManufacturerComponent ManufacturerDTO="@ManufacturerDTO" ManufacturerStatusDTOs="@ManufacturerStatusDTOs" />
+                        <MudCardActions>
+                            <input type="submit" class="btn btn-primary" value="Update" />
+                            &nbsp;
+                            <a href="/manufacturers/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>
