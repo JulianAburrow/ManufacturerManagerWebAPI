@@ -3,10 +3,17 @@
 
 <PageTitle>Home</PageTitle>
 
-<div style="margin: 10px">
+<AuthorizeView>
+    <Authorized>
+        <h1>Manufacturer Manager</h1>
 
-    <h1>Manufacturer Manager</h1>
-
-    <p>Manage all your manufacturers and widgets here!</p>
-
-</div>
+        <p>Manage all your manufacturers and widgets here!</p>
+    </Authorized>
+    <NotAuthorized>
+        <MudButton Href="authentication/login"
+                    Variant="Variant.Filled"
+                    Color="Color.Primary">
+            Login
+        </MudButton>
+    </NotAuthorized>
+</AuthorizeView>

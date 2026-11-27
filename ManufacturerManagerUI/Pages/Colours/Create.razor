@@ -3,25 +3,33 @@
 
 <PageTitle>Create Colour</PageTitle>
 
-@if (ColourExists)
-{
-    <ColourExistsWarningComponent ColourName="@ColourDTO.Name" />
-}
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
 
-<EditForm Model="@ColourDTO" OnValidSubmit="CreateColour">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+        @if (ColourExists)
+        {
+            <ColourExistsWarningComponent ColourName="@ColourDTO.Name" />
+        }
 
-    <MudGrid>
-        <MudItem sm="7">
-            <MudCard>
-                <CreateEditColourComponent ColourDTO="@ColourDTO" />
-                <MudCardActions>
-                    <button type="submit" class="btn btn-primary">Create</button>
-                    &nbsp;
-                    <a href="/colours/index" class="btn btn-secondary">Cancel</a>
-                </MudCardActions>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
-</EditForm>
+        <EditForm Model="@ColourDTO" OnValidSubmit="CreateColour" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditColourComponent ColourDTO="@ColourDTO" />
+                        <MudCardActions>
+                            <button type="submit" class="btn btn-primary">Create</button>
+                            &nbsp;
+                            <a href="/colours/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

@@ -99,8 +99,6 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
             return new ConflictObjectResult("A manufacturer with the same name already exists.");
         }
 
-        using var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
-
         if (manufacturerToUpdate.StatusId == (int) StatusesEnum.Inactive)
         {
             var widgets = _context.Widgets

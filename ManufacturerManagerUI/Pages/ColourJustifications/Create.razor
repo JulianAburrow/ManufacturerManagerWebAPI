@@ -3,26 +3,34 @@
 
 <PageTitle>Create Colour Justification</PageTitle>
 
-@if (ColourJustificationExists)
-{
-    <ColourJustificationExistsWarningComponent ColourJustification="@ColourJustificationDTO.Justification" />
-}
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
 
-<EditForm Model="@ColourJustificationDTO" OnValidSubmit="CreateColourJustification">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+        @if (ColourJustificationExists)
+        {
+            <ColourJustificationExistsWarningComponent ColourJustification="@ColourJustificationDTO.Justification" />
+        }
 
-    <MudGrid>
-        <MudItem sm="7">
-            <MudCard>
-                <CreateEditColourJustificationComponent ColourJustificationDTO="@ColourJustificationDTO" />
-                <MudCardActions>
-                    <button type="submit" class="btn btn-primary">Create</button>
-                    &nbsp;
-                    <a href="/colourjustifications/index" class="btn btn-secondary">Cancel</a>
-                </MudCardActions>
-            </MudCard>
-        </MudItem>
-    </MudGrid>
+        <EditForm Model="@ColourJustificationDTO" OnValidSubmit="CreateColourJustification" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
 
-</EditForm>
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditColourJustificationComponent ColourJustificationDTO="@ColourJustificationDTO" />
+                        <MudCardActions>
+                            <button type="submit" class="btn btn-primary">Create</button>
+                            &nbsp;
+                            <a href="/colourjustifications/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>
