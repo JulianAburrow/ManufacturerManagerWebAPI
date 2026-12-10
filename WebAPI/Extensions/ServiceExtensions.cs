@@ -1,4 +1,8 @@
-﻿namespace WebAPI.Extensions;
+﻿using ManufacturerManagerBusinessLayer.Interfaces;
+using ManufacturerManagerBusinessLayer.Services;
+using MMBusinessLayer.Services;
+
+namespace WebAPI.Extensions;
 
 public static class ServiceExtensions
 {
@@ -18,5 +22,10 @@ public static class ServiceExtensions
         services.AddTransient<IManufacturerStatusHandler, ManufacturerStatusHandler>();
         services.AddTransient<IWidgetHandler, WidgetHandler>();
         services.AddTransient<IWidgetStatusHandler, WidgetStatusHandler>();
+
+        services.AddTransient<INaturalLanguageService, NaturalLanguageService>();
+
+        services.AddHttpClient<OllamaService>();
+        services.AddSingleton<ILlmClient, OllamaService>();
     }
 }
