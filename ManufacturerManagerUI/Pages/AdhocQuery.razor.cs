@@ -37,20 +37,19 @@ public partial class AdhocQuery
 
     protected async Task OnQueryClicked()
     {
-        IsThinking = true;
-        MessageToDisplay = null;
-        Response = null;
-        ErrorMessage = null;
-
-        _cts?.Cancel();
-        _cts = new CancellationTokenSource();
-
         if (string.IsNullOrWhiteSpace(QueryText))
         {
             MessageToDisplay = "Please enter a query.";
-            IsThinking = false;
             return;
         }
+
+        IsThinking = true;
+        MessageToDisplay = null;
+        ErrorMessage = null;
+        Response = null;
+
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
 
         try
         {
@@ -64,15 +63,34 @@ public partial class AdhocQuery
                 JsonContent.Create(request),
                 _cts.Token);
 
+            response.EnsureSuccessStatusCode();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                ErrorMessage = await response.Content.ReadAsStringAsync();
+
+                MessageToDisplay = "The query could not be executed.";
+
+                return;
+            }
+
             Response = await response.Content
                 .ReadFromJsonAsync<AdhocQueryResponseDTO>(
                     cancellationToken: _cts.Token)
                 ?? new();
+
+            if (!string.IsNullOrWhiteSpace(Response.Message))
+            {
+                MessageToDisplay = Response.Message;
+                if (MessageToDisplay.StartsWith("REFUSAL:", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageToDisplay = MessageToDisplay.Replace("REFUSAL:", "");
+                }
+            }
         }
-        catch (SqlException ex)
+        catch (OperationCanceledException) when (_cts.IsCancellationRequested)
         {
-            MessageToDisplay = "There was an error executing the command.";
-            ErrorMessage = ex.Message;
+            MessageToDisplay = "Query cancelled.";
         }
         catch (Exception ex)
         {
@@ -82,13 +100,11 @@ public partial class AdhocQuery
         finally
         {
             IsThinking = false;
-            //StateHasChanged();
         }
     }
 
     protected void OnCancelClicked()
     {
         _cts?.Cancel();
-        IsThinking = false;
     }
 }

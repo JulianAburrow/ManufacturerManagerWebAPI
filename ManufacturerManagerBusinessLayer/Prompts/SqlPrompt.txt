@@ -85,7 +85,7 @@ OUTPUT RULES
 - Always include a space between SQL keywords and identifiers.
 - SQL keywords must be followed by a space.
 - Do not compress SQL. Use normal spacing.
-- If the request is ambiguous, choose the most reasonable interpretation.
+- If the user does not explicitly request "all", limit results to TOP 100.
 - When the user says 'only X widgets', interpret this as: the manufacturer has at least one widget AND every widget satisfies condition X. Do NOT interpret 'only X' as 'has at least one X'.
 - When the user says 'no widgets' or 'none', interpret this as: the manufacturer has zero widgets. Use LEFT JOIN and filter with WHERE WidgetId IS NULL.
 - When the user says 'all widgets', interpret this as: the manufacturer has at least one widget AND every widget satisfies the condition. Use GROUP BY with HAVING COUNT(*) = COUNT(CASE WHEN condition THEN 1 END).

@@ -24,6 +24,7 @@ public static class ServiceExtensions
         services.AddTransient<IWidgetStatusHandler, WidgetStatusHandler>();
 
         services.AddTransient<INaturalLanguageService, NaturalLanguageService>();
+        services.AddTransient<IAdhocQueryHandler, AdhocQueryHandler>();
 
         services.AddHttpClient<OllamaService>();
         services.AddSingleton<ILlmClient, OllamaService>();

@@ -39,10 +39,10 @@ public class OllamaService : ILlmClient
                 stream = useStreaming
             };
 
-            var response = await _http.PostAsJsonAsync($"{SharedValues.ApiAddress}/generate", request);
+            var response = await _http.PostAsJsonAsync($"{SharedValues.ApiAddress}/generate", request, cancellationToken);
             response.EnsureSuccessStatusCode();
 
-            using var stream = await response.Content.ReadAsStreamAsync();
+            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
             using var reader = new StreamReader(stream);
 
             var outputBuilder = new StringBuilder();
@@ -50,6 +50,8 @@ public class OllamaService : ILlmClient
 
             while ((line = await reader.ReadLineAsync()) != null)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 if (string.IsNullOrWhiteSpace(line)) continue;
 
                 try
@@ -73,6 +75,10 @@ public class OllamaService : ILlmClient
         catch (HttpRequestException)
         {
             return "REFUSAL: Unable to retrieve available models. Please ensure that Ollama is installed and running and that at least one LLM is present.";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return "CANCELLATION: Query cancelled by user.";
         }
         catch (Exception)
         {
