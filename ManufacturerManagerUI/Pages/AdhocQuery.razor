@@ -1,0 +1,77 @@
+﻿@page "/adhocquery"
+@inherits AdhocQueryBasePageClass
+
+<PageTitle>Ad Hoc Query</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <MudGrid>
+            <MudItem sm="7">
+                <MudCard>
+                    <MudCardContent>
+                        <MudTextField Lines="5"
+                            T="string"
+                            id="txtAdhocQuery"
+                            Label="Type your query here"
+                            AutoFocus="true"
+                            data-testid="adhoc-query-input"
+                            @bind-Value="QueryText" />
+                    </MudCardContent>
+
+                    <MudCardActions>
+
+                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       OnClick="@OnClearClicked"
+                                       Disabled="@IsThinking"
+                                       StartIcon="@Icons.Material.Filled.Check">
+                                Clear
+                            </MudButton>
+
+                            <MudButton Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       OnClick="@OnQueryClicked"
+                                       Disabled="@IsThinking"
+                                       StartIcon="@Icons.Material.Filled.Check">
+                                Submit
+                            </MudButton>
+
+                            <MudButton Variant="Variant.Outlined"
+                                Color="Color.Default"
+                                OnClick="OnCancelClicked"
+                                Disabled="!IsThinking"
+                                StartIcon="@Icons.Material.Outlined.Cancel">
+                                Cancel Request
+                            </MudButton>
+
+                        </MudStack>
+
+                    </MudCardActions>
+
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+
+        <MudDivider Class="my-4" />
+
+        @if (IsThinking)
+        {
+            <ThinkingComponent />
+        }
+
+        @if (MessageToDisplay is not null)
+        {
+            <MudAlert Severity="Severity.Error" Elevation="0" Variant="Variant.Filled" Class="mb-4">
+                @MessageToDisplay
+            </MudAlert>
+            return;
+        }
+
+        @if (Response is not null && !IsThinking)
+        {
+            <AdHocQueryResultsComponent AdhocQueryResponse="Response" />
+        }
+</Authorized>
+</AuthorizeView>

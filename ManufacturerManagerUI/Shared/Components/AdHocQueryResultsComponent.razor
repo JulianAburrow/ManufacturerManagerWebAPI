@@ -1,0 +1,36 @@
+﻿<MudText Typo="Typo.h3" GutterBottom="true">
+    Your Query Results
+</MudText>
+
+@if (AdhocQueryResponse is null || AdhocQueryResponse.Rows.Count == 0)
+{
+    <MudText>No results to display.</MudText>
+    return;
+}
+
+<MudTable T="List<object>"
+          Items="AdhocQueryResponse.Rows"
+          Hover="true"
+          FixedHeader="true">
+
+    <HeaderContent>
+        @foreach (var column in AdhocQueryResponse.Columns)
+        {
+            <MudTh>@column</MudTh>
+        }
+    </HeaderContent>
+
+    <RowTemplate>
+        @foreach (var value in context)
+        {
+            <MudTd>
+                @(value?.ToString() ?? string.Empty)
+            </MudTd>
+        }
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100, int.MaxValue }" />
+    </PagerContent>
+
+</MudTable>
