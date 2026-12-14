@@ -61,7 +61,7 @@
             <ThinkingComponent />
         }
 
-        @if (MessageToDisplay is not null)
+        @if (Response?.Successful is false)
         {
             <MudAlert Severity="Severity.Error" Elevation="0" Variant="Variant.Filled" Class="mb-4">
                 @MessageToDisplay
