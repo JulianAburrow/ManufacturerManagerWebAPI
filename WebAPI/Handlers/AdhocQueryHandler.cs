@@ -4,52 +4,91 @@ namespace WebAPI.Handlers;
 
 public class AdhocQueryHandler(IConfiguration configuration) : IAdhocQueryHandler
 {
-    public async Task<AdhocQueryResponseDTO> ExecuteQueryAsync(string sql, CancellationToken cancellationToken)
+    public async Task<AdhocQueryResponseDTO> ExecuteQueryAsync(
+        string sql,
+        CancellationToken cancellationToken)
     {
-        var connectionString = configuration.GetConnectionString("McpSqlUser")
-            ?? throw new InvalidOperationException(
-                "Connection string 'McpSqlUser' not found.");
-
-        if (sql.StartsWith("CANCELLATION:", StringComparison.OrdinalIgnoreCase))
+        try
         {
-            throw new OperationCanceledException();
-        }
+            var connectionString = configuration.GetConnectionString("McpSqlUser")
+                ?? throw new InvalidOperationException(
+                    "Connection string 'McpSqlUser' not found.");
 
-        if (!sql.TrimStart().StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException("Only SELECT statements are allowed.");
-        }
+            if (sql.StartsWith("CANCELLATION:",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return new AdhocQueryResponseDTO
+                {
+                    Successful = false,
+                    Message = sql
+                };
+            }
 
-        var result = new AdhocQueryResponseDTO();
+            if (!sql.TrimStart()
+                    .StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+            {
+                return new AdhocQueryResponseDTO
+                {
+                    Successful = false,
+                    Message = "REFUSAL: Only SELECT statements are allowed."
+                };
+            }
 
-        await using var connection = new SqlConnection(connectionString);
-        await connection.OpenAsync(cancellationToken);
+            var result = new AdhocQueryResponseDTO();
 
-        await using var command = new SqlCommand(sql, connection);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            await using var connection = new SqlConnection(connectionString);
+            await connection.OpenAsync(cancellationToken);
 
-        // Capture column names
-        for (int i = 0; i < reader.FieldCount; i++)
-        {
-            result.Columns.Add(reader.GetName(i));
-        }
+            await using var command = new SqlCommand(sql, connection);
 
-        // Capture rows
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            var row = new List<object?>();
+            await using var reader =
+                await command.ExecuteReaderAsync(cancellationToken);
 
             for (int i = 0; i < reader.FieldCount; i++)
             {
-                row.Add(
-                    await reader.IsDBNullAsync(i, cancellationToken)
-                        ? null
-                        : reader.GetValue(i));
+                result.Columns.Add(reader.GetName(i));
             }
 
-            result.Rows.Add(row);
-        }
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var row = new List<object?>();
 
-        return result;
+                for (int i = 0; i < reader.FieldCount; i++)
+                {
+                    row.Add(
+                        await reader.IsDBNullAsync(i, cancellationToken)
+                            ? null
+                            : reader.GetValue(i));
+                }
+
+                result.Rows.Add(row);
+            }
+
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            return new AdhocQueryResponseDTO
+            {
+                Successful = false,
+                Message = "CANCELLATION: Query cancelled by user."
+            };
+        }
+        catch (SqlException ex)
+        {
+            return new AdhocQueryResponseDTO
+            {
+                Successful = false,
+                Message = $"REFUSAL: SQL execution failed. {ex.Message}"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new AdhocQueryResponseDTO
+            {
+                Successful = false,
+                Message = $"REFUSAL: {ex.Message}"
+            };
+        }
     }
 }

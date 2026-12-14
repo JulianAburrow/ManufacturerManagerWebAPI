@@ -24,6 +24,7 @@ public class AdhocQueryController(IAdhocQueryHandler adhocQueryHandler, INatural
         {
             return new AdhocQueryResponseDTO
             {
+                Successful = false,
                 Message = sql
             };
         }
@@ -33,6 +34,7 @@ public class AdhocQueryController(IAdhocQueryHandler adhocQueryHandler, INatural
         {
             return new AdhocQueryResponseDTO
             {
+                Successful = false,
                 Message = sql
             };
         }
