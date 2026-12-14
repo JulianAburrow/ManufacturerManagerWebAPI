@@ -1,4 +1,4 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.6.11806.211
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -15,6 +15,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csproj", "{74DBA88B-CF8A-4F07-B701-DA8D986527E2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ManufacturerManagerBusinessLayer", "ManufacturerManagerBusinessLayer\ManufacturerManagerBusinessLayer.csproj", "{3DA20C3B-2CAE-4E59-8DE4-01AC9551E362}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Database", "Database", "{5AB0421F-8E82-49B6-805C-B3D6677776C2}"
+EndProject
+Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "ManufacturerManagerDatabase", "ManufacturerManagerDatabase\ManufacturerManagerDatabase.sqlproj", "{7A943FC5-F939-4494-95BB-CBD372BFC3B4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -58,6 +62,7 @@ Global
 		{38F8A620-F002-426B-80C9-4687FA51D8CD} = {F253F116-C4C9-48D9-9FB7-BEBF6E10F728}
 		{74DBA88B-CF8A-4F07-B701-DA8D986527E2} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{3DA20C3B-2CAE-4E59-8DE4-01AC9551E362} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{7A943FC5-F939-4494-95BB-CBD372BFC3B4} = {5AB0421F-8E82-49B6-805C-B3D6677776C2}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {6FAD431C-70D2-4422-96C4-E3A32C9A7ABA}
