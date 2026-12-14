@@ -85,7 +85,6 @@ OUTPUT RULES
 - Always include a space between SQL keywords and identifiers.
 - SQL keywords must be followed by a space.
 - Do not compress SQL. Use normal spacing.
-- If the user does not explicitly request "all", limit results to TOP 100.
 - When the user says 'only X widgets', interpret this as: the manufacturer has at least one widget AND every widget satisfies condition X. Do NOT interpret 'only X' as 'has at least one X'.
 - When the user says 'no widgets' or 'none', interpret this as: the manufacturer has zero widgets. Use LEFT JOIN and filter with WHERE WidgetId IS NULL.
 - When the user says 'all widgets', interpret this as: the manufacturer has at least one widget AND every widget satisfies the condition. Use GROUP BY with HAVING COUNT(*) = COUNT(CASE WHEN condition THEN 1 END).
@@ -93,7 +92,49 @@ OUTPUT RULES
 - When the user says 'at most one', interpret this as: the manufacturer has zero or one widgets satisfying the condition. Use HAVING COUNT(CASE WHEN condition THEN 1 END) <= 1.
 - When the user says 'more than one', interpret this as: the manufacturer has at least two widgets satisfying the condition. Use HAVING COUNT(CASE WHEN condition THEN 1 END) > 1.
 - When combining multiple quantifier conditions with OR or AND, evaluate each condition independently in the HAVING clause. Never nest one aggregate inside another. Never place COUNT, SUM, AVG, MIN, or MAX inside a CASE expression that itself contains an aggregate.
-        
+
+
+
+==========================
+TOP CLAUSE RULES
+==========================
+
+- If the user explicitly requests "all", do not use a TOP clause.
+- If the user does not explicitly request "all", use TOP 100.
+- TOP must appear immediately after SELECT.
+- Never place TOP after the column list.
+- Never place TOP after FROM.
+- Never place TOP at the end of the query.
+- The TOP clause must always be written in the form:
+    SELECT TOP 100
+- Example (correct):
+    SELECT TOP 100 ManufacturerId, Name
+    FROM Manufacturer
+- Example (incorrect):
+    SELECT ManufacturerId, Name
+    FROM Manufacturer
+    TOP 100
+- Example (incorrect):
+    SELECT ManufacturerId, Name, TOP 100
+    FROM Manufacturer
+- Example (incorrect):
+    SELECT ManufacturerId, Name
+    FROM Manufacturer
+    ORDER BY Name
+    TOP 100
+- When the user requests a specific number of results, use that value instead of 100.
+  Example:
+    "Show me the top 10 manufacturers"
+    =>
+    SELECT TOP 10 ...
+- Never generate OFFSET/FETCH.
+- Never generate LIMIT.
+- Always use SQL Server TOP syntax.
+- Every generated SELECT statement must contain either:
+    SELECT TOP X
+  or:
+    SELECT
+  when the user explicitly requested "all".        
 
 ==========================
 DATABASE SCHEMA
