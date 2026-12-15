@@ -18,7 +18,6 @@ public partial class Edit
 
     protected override void OnInitialized()
     {
-        base.OnInitialized();
         MainLayout.SetBreadCrumbs(
         [
             GetHomeBreadcrumbItem(),

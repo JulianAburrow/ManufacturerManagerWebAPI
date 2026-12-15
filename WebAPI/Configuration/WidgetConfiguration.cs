@@ -1,4 +1,4 @@
-﻿namespace DataAccess.Configuration;
+﻿namespace WebAPI.Configuration;
 
 public class WidgetConfiguration : IEntityTypeConfiguration<WidgetModel>
 {

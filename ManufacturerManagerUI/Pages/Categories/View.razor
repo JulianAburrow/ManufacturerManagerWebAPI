@@ -1,0 +1,33 @@
+﻿@page "/category/view/{CategoryId:int}"
+@inherits CategoryBasePageClass
+
+<PageTitle>View Category</PageTitle>
+
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
+
+        @if (CategoryDTO is null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Category or Category not found...</MudAlert>
+            return;
+        }
+
+        <MudGrid>
+            <MudItem sm="7">
+                <MudCard>
+                    <MudCardContent>
+                        <MudField Label="Name">@CategoryDTO.Name</MudField>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <a href="category/edit/@CategoryDTO.CategoryId" class="btn btn-primary">Edit</a>
+                        &nbsp;
+                        <a href="/categories/index" class="btn btn-secondary">Back to List</a>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

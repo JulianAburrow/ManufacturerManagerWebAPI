@@ -1,0 +1,56 @@
+﻿@page "/categories/index"
+@inherits CategoryBasePageClass
+
+<PageTitle>Categories</PageTitle>
+
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
+
+        <a href="/category/create" class="btn btn-primary">Create Category</a>
+
+        <br />
+        <br />
+
+        @if (CategoryDTOs == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Categories...</MudAlert>
+            return;
+        }
+
+        @if (CategoryDTOs.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Center">No Categories found.</MudAlert>
+            return;
+        }
+        
+        <MudTable Items="CategoryDTOs"
+                  SortLabel="SortBy"
+                  Hover
+                  RowsPerPage="10"
+                  FixedHeader
+                  Height="700">
+            <HeaderContent>
+                <MudTh title="Sort by Justification">
+                    <MudTableSortLabel SortBy="new Func<ColourDTO, object>(x => x.Name)">
+                        Name
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate Context="rowContext">
+                <MudTd>@rowContext.Name</MudTd>
+                <MudTd>
+                    <a class="btn btn-primary" href="/colour/view/@rowContext.CategoryId">View</a>
+                    &nbsp;
+                    <a class="btn btn-primary" href="/colour/edit/@rowContext.CategoryId">Edit</a>
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100, int.MaxValue }" />
+            </PagerContent>
+        </MudTable>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

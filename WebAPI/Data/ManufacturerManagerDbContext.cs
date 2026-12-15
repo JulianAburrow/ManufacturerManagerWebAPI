@@ -1,4 +1,4 @@
-﻿using DataAccess.Configuration;
+﻿using WebAPI.Configuration;
 
 namespace WebAPI.Data;
 
@@ -11,6 +11,8 @@ public class ManufacturerManagerDbContext(DbContextOptions<ManufacturerManagerDb
     public DbSet<WidgetModel> Widgets => Set<WidgetModel>();
 
     public DbSet<WidgetStatusModel> WidgetStatuses => Set<WidgetStatusModel>();
+
+    public DbSet<CategoryModel> Categories => Set<CategoryModel>();
 
     public DbSet<ColourModel> Colours => Set<ColourModel>();
 
@@ -25,6 +27,7 @@ public class ManufacturerManagerDbContext(DbContextOptions<ManufacturerManagerDb
             property.SetIsUnicode(false);
         }
 
+        builder.ApplyConfiguration(new CategoryConfiguration());
         builder.ApplyConfiguration(new ColourConfiguration());
         builder.ApplyConfiguration(new ColourJustificationConfiguration());
         builder.ApplyConfiguration(new ManufacturerConfiguration());
