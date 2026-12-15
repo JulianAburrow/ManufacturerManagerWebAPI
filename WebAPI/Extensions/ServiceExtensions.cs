@@ -16,6 +16,7 @@ public static class ServiceExtensions
 
     public static void AddDependencies(this IServiceCollection services)
     {
+        services.AddTransient<ICategoryHandler, CategoryHandler>();
         services.AddTransient<IColourHandler, ColourHandler>();
         services.AddTransient<IColourJustificationHandler, ColourJustificationHandler>();
         services.AddTransient<IManufacturerHandler, ManufacturerHandler>();

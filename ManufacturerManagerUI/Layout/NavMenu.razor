@@ -8,6 +8,7 @@
             <AuthorizeView Policy="@Permissions.CanAdmin">
                 <Authorized Context="canAdminContext">
                     <MudNavGroup Title="Admin" Expanded="false">
+                        <MudNavLink Href="/categories/index">Categories</MudNavLink>
                         <MudNavLink Href="/colours/index">Colours</MudNavLink>
                         <MudNavLink Href="/colourjustifications/index">Colour Justifications</MudNavLink>
                     </MudNavGroup>

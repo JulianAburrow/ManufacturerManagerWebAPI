@@ -63,7 +63,6 @@ public class ColourHandlerTests
         Assert.Equal(2, result.WidgetCount);
     }
 
-
     [Fact]
     public async Task GetColour_ReturnsNull_WhenColourDoesNotExist()
     {
@@ -126,7 +125,7 @@ public class ColourHandlerTests
 
         var updated = await _context.Colours.FindAsync(createdColour.ColourId);
         Assert.NotNull(updated);
-        Assert.Equal(Colour2, updated!.Name);
+        Assert.Equal(Colour2, updated.Name);
     }
 
     [Fact]

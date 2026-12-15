@@ -1,0 +1,35 @@
+﻿@page "/category/create"
+@inherits CategoryBasePageClass
+
+<PageTitle>Create Category</PageTitle>
+
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
+
+        @if (CategoryExists)
+        {
+            <ColourExistsWarningComponent ColourName="@CategoryDTO.Name" />
+        }
+
+        <EditForm Model="@CategoryDTO" OnValidSubmit="CreateCategory" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditCategoryComponent CategoryDTO="@CategoryDTO" />
+                        <MudCardActions>
+                            <button type="submit" class="btn btn-primary">Create</button>
+                            &nbsp;
+                            <a href="/categories/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>

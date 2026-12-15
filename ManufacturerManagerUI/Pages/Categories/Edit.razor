@@ -1,0 +1,41 @@
+﻿@page "/category/edit/{CategoryId:int}"
+@inherits CategoryBasePageClass
+
+<PageTitle>Edit Category</PageTitle>
+
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
+
+        @if (CategoryDTO == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Category or Category not found...</MudAlert>
+            return;
+        }
+
+        @if (CategoryExists)
+        {
+            <ColourExistsWarningComponent ColourName="@CategoryDTO.Name" />
+        }
+
+        <EditForm Model="@CategoryDTO" OnValidSubmit="UpdateCategory" Context="formContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudGrid>
+                <MudItem sm="7">
+                    <MudCard>
+                        <CreateEditCategoryComponent CategoryDTO="@CategoryDTO" />
+                        <MudCardActions>
+                            <input type="submit" class="btn btn-primary" value="Update" />
+                            &nbsp;
+                            <a href="/categories/index" class="btn btn-secondary">Cancel</a>
+                        </MudCardActions>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>
