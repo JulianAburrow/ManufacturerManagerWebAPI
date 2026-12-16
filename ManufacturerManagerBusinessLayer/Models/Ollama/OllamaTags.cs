@@ -1,6 +1,4 @@
-﻿using ManufacturerManagerBusinessLayer.Models.Ollama;
-
-namespace MMBusinessLayer.Models.Ollama;
+﻿namespace ManufacturerManagerBusinessLayer.Models.Ollama;
 
 public class OllamaTags
 {

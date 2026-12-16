@@ -2,11 +2,12 @@
 
 public static class GlobalValues
 {
-    public static string ManufacturersEndpoint { get; set; } = "api/Manufacturer";
+    public static string AdhocQueryEndpoint { get; set; } = "api/AdhocQuery";
     public static string CategoriesEndpoint { get; set; } = "api/Category";
     public static string ColoursEndpoint { get; set; } = "api/Colour";
-    public static string AdhocQueryEndpoint { get; set; } = "api/AdhocQuery";
     public static string ColourJustificationsEndpoint { get; set; } = "api/ColourJustification";
+    public static string ManufacturersEndpoint { get; set; } = "api/Manufacturer";
+    public static string ModelsEndpoint { get; set; } = "api/Model";
 
     public static int SelectValue = 0;
 
