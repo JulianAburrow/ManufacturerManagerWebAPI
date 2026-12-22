@@ -1,0 +1,72 @@
+﻿@page "/helpdocuments/index"
+@inherits HelpDocumentBasePageClass
+
+<PageTitle>Help Documents</PageTitle>
+
+<AuthorizeView Policy="@Permissions.CanAdmin">
+    <Authorized>
+
+        <a href="/helpdocument/upload" class="btn btn-primary">Upload Help Document</a>
+
+        <br />
+        <br />
+
+        @if (HelpDocumentDTOs == null)
+        {
+            <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Center">Loading Help Documents</MudAlert>
+            return;
+        }
+        
+        @if (HelpDocumentDTOs.Count == 0)
+        {
+            <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Center">No Help Documents found.</MudAlert>
+            return;
+        }
+
+        <MudTable Items="HelpDocumentDTOs"
+                SortLabel="SortBy"
+                Hover
+                RowsPerPage="10"
+                FixedHeader
+                Height="700">
+            <HeaderContent>
+                <MudTh title="Sort by Name">
+                    <MudTableSortLabel SortBy="new Func<HelpDocumentDisplayDTO, object>(x => x.DocumentName)">
+                        Document Name
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh title="Sort by Category">
+                    <MudTableSortLabel SortBy="new Func<HelpDocumentDisplayDTO, object>(x => x.DocumentCategory)">
+                        Category
+                    </MudTableSortLabel>
+                </MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate Context="rowContext">
+                <MudTd>@rowContext.DocumentName</MudTd>
+                <MudTd>@rowContext.DocumentCategory</MudTd>
+                <MudTd>
+                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.OpenInNew"
+                                   OnClick="@(() => OpenDocument(rowContext.DocumentCategory, rowContext.DocumentName))">
+                            Open
+                        </MudButton>
+                        &nbsp;
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Error"
+                                   StartIcon="@Icons.Material.Filled.Delete"
+                                   Href=@($"/helpdocument/delete/{rowContext.DocumentCategory}/{rowContext.DocumentName}")>
+                            Delete
+                        </MudButton>
+                    </MudStack>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+
+    </Authorized>
+    <NotAuthorized>
+        <NotAuthorizedComponent />
+    </NotAuthorized>
+</AuthorizeView>
