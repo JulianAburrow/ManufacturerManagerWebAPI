@@ -11,4 +11,6 @@ public interface IHelpDocumentHandler
     Task DeleteDocumentAsync(string category, string documentName);
 
     Task<Stream?> GetDocumentAsync(string category, string filename);
+
+    Task<List<string>> GetMatchingFiles(string category);
 }

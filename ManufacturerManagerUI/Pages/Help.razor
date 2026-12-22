@@ -94,12 +94,12 @@
             <ThinkingComponent />
         }
 
-        @* @if (MatchingFiles.Count > 0)
+        @if (MatchingFiles.Count > 0)
         {
             <MudTable Items="MatchingFiles">
-                <RowTemplate>
+                <RowTemplate Context="rowContext">
                     @{
-                        var filename = Path.GetFileName(context);
+                        var filename = Path.GetFileName(rowContext);
                         var link = $"/Documents/{ChatSearchModel.SearchCategory}/{filename}";
                     }
                     <MudTr Class="spaced-row">
@@ -108,15 +108,14 @@
                             <MudButton Variant="Variant.Filled"
                                        Color="Color.Primary"
                                        StartIcon="@Icons.Material.Filled.OpenInNew"
-                                       Href="@link"
-                                       Target="_blank">
+                                       OnClick="@(() => OpenDocument(ChatSearchModel.SearchCategory, filename))">
                                 View
                             </MudButton>
                         </MudTd>
                     </MudTr>
                 </RowTemplate>
             </MudTable>
-        } *@
+        }
 
         @if (!string.IsNullOrWhiteSpace(Response))
         {

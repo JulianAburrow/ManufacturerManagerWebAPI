@@ -1,10 +1,13 @@
 using ManufacturerManagerBusinessLayer.Models.Ollama;
 using ManufacturerManagerUI.Models;
+using Microsoft.JSInterop;
 
 namespace ManufacturerManagerUI.Pages;
 
 public partial class Help
 {
+    [Inject] public IJSRuntime JS { get; set; } = default!;
+
     private List<CategoryDTO> HelpCategories { get; set; } = null!;
 
     private List<OllamaModel> AvailableModels = [];
@@ -32,6 +35,7 @@ public partial class Help
             Name = "Please select",
         });
         AvailableModels = await Http.GetFromJsonAsync<List<OllamaModel>>(ModelsEndpoint) ?? [];
+        ChatSearchModel.SearchCategory = "Please select";
     }
 
     protected async Task OnSearchClicked()
@@ -52,10 +56,12 @@ public partial class Help
 
         try
         {
-
+            MatchingFiles = await Http.GetFromJsonAsync<List<string>>($"{HelpDocumentsEndpoint}/{ChatSearchModel.SearchCategory}") ?? [];
         }
-        catch
-        { }
+        catch (Exception ex)
+        {
+            Response = $"❌ An error occurred: it may be the case that you do not have Ollama and / or {ChatSearchModel.SearchModel}.";
+        }
         finally
         {
             IsThinking = false;
@@ -81,5 +87,33 @@ public partial class Help
         _cts?.Cancel();
         IsThinking = false;
         MatchingFiles = [];
+    }
+
+    private async Task OpenDocument(string category, string name)
+    {
+        try
+        {
+            var filename = name.EndsWith("pdf", StringComparison.OrdinalIgnoreCase)
+                ? name
+                : $"{name}.pdf";
+
+            var url = $"{HelpDocumentsEndpoint}/{Uri.EscapeDataString(category)}/{Uri.EscapeDataString(filename)}";
+
+            using var response = await Http.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+
+            using var stream = new MemoryStream(bytes);
+
+            using var streamReference = new DotNetStreamReference(stream);
+
+            await JS.InvokeVoidAsync("openPdfDocument", streamReference);
+        }
+        catch (Exception ex)
+        {
+            // Warn user and log exception later
+        }
     }
 }

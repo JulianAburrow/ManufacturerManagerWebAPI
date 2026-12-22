@@ -1,4 +1,6 @@
-﻿namespace WebAPI.Handlers;
+﻿using System.Formats.Asn1;
+
+namespace WebAPI.Handlers;
 
 public class HelpDocumentHandler(IWebHostEnvironment env, ICategoryHandler categoryHandler) : IHelpDocumentHandler
 {
@@ -104,5 +106,20 @@ public class HelpDocumentHandler(IWebHostEnvironment env, ICategoryHandler categ
     private static string GetFileNameWithoutExtension(string fileName)
     {
         return fileName.Substring(0, fileName.LastIndexOf("."));
+    }
+
+    public async Task<List<string>> GetMatchingFiles(string category)
+    {
+        string folderPath = Path.Combine("Documents", category);
+        var fileNamesWithPath = Directory.GetFiles(folderPath)
+                            .Where(f => Path.GetFileName(f)
+                            .Contains(category, StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+        var fileNames = new List<string>();
+        foreach (var fileNameWithPath in fileNamesWithPath)
+        {
+            fileNames.Add(Path.GetFileName(fileNameWithPath));
+        }
+        return fileNames;
     }
 }

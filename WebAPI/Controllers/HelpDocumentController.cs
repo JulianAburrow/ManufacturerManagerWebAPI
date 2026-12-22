@@ -67,4 +67,18 @@ public class HelpDocumentController(IHelpDocumentHandler helpDocumentHandler) : 
             stream,
             "application/pdf");
     }
+
+    [Authorize(Policy = Permissions.CanView)]
+    [HttpGet("{category}")]
+    public async Task<ActionResult<List<string>>> GetMatchingHelpFiles(string category)
+    {
+        if (string.IsNullOrWhiteSpace(category))
+        {
+            return BadRequest("A document category is required.");
+        }
+
+        var files = await helpDocumentHandler.GetMatchingFiles(category);
+
+        return Ok(files);
+    }
 }
