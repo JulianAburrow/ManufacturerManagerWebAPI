@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Components.Forms;
-
-namespace WebAPI.Controllers;
+﻿namespace ManufacturerManagerBusinessLayer.Controllers;
 
 [Route("api/[Controller]")]
 [ApiController]
@@ -77,7 +75,7 @@ public class HelpDocumentController(IHelpDocumentHandler helpDocumentHandler) : 
             return BadRequest("A document category is required.");
         }
 
-        var files = await helpDocumentHandler.GetMatchingFiles(category);
+        var files = await _helpDocumentHandler.GetMatchingFiles(category);
 
         return Ok(files);
     }

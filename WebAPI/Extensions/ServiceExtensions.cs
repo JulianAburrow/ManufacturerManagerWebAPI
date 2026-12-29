@@ -1,8 +1,9 @@
-﻿using ManufacturerManagerBusinessLayer.Interfaces;
-using ManufacturerManagerBusinessLayer.Services;
+﻿using ManufacturerManagerBusinessLayer.Services;
 using MMBusinessLayer.Services;
+using WebAPI.Interfaces;
+using WebAPI.Services;
 
-namespace WebAPI.Extensions;
+namespace ManufacturerManagerBusinessLayer.Extensions;
 
 public static class ServiceExtensions
 {
@@ -29,6 +30,7 @@ public static class ServiceExtensions
         services.AddTransient<INaturalLanguageService, NaturalLanguageService>();
         services.AddTransient<IAdhocQueryHandler, AdhocQueryHandler>();
 
+        services.AddTransient<IRagAIService, RagAIService>();
         services.AddHttpClient<OllamaService>();
         services.AddSingleton<ILlmClient, OllamaService>();
     }

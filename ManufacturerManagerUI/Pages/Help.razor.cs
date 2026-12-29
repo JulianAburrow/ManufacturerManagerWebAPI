@@ -42,6 +42,7 @@ public partial class Help
     {
         Response = string.Empty;
         IsThinking = true;
+        MatchingFiles.Clear();
 
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
@@ -56,7 +57,36 @@ public partial class Help
 
         try
         {
-            MatchingFiles = await Http.GetFromJsonAsync<List<string>>($"{HelpDocumentsEndpoint}/{ChatSearchModel.SearchCategory}") ?? [];
+            var filesReturned = await Http.GetFromJsonAsync<List<string>>($"{HelpDocumentsEndpoint}/{ChatSearchModel.SearchCategory}") ?? [];
+            
+            if (filesReturned.Count == 0)
+            {
+                Response = $"📂 No documents found for category '{ChatSearchModel.SearchCategory}'.";
+                return;
+            }
+
+            foreach (var fileReturned in filesReturned)
+            {
+                MatchingFiles.Add(fileReturned.Substring(fileReturned.LastIndexOf("\\") + 1));
+            }
+
+            StateHasChanged();
+
+            var url =
+                $"{RagAIEndpoint}/" +
+                $"{Uri.EscapeDataString(ChatSearchModel.SearchCategory)}/" +
+                $"{Uri.EscapeDataString(ChatSearchModel.SearchQuestion)}/" +
+                $"{Uri.EscapeDataString(ChatSearchModel.SearchModel)}";
+
+            using var response = await Http.GetAsync(url, _cts.Token);
+
+            response.EnsureSuccessStatusCode();
+
+            Response = await response.Content.ReadAsStringAsync(_cts.Token);
+        }
+        catch (OperationCanceledException ex)
+        {
+            Response = "Operation cancelled";
         }
         catch (Exception ex)
         {

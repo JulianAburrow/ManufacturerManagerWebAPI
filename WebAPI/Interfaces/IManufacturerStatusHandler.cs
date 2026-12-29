@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Interfaces;
+﻿namespace ManufacturerManagerBusinessLayer.Interfaces;
 
 public interface IManufacturerStatusHandler
 {

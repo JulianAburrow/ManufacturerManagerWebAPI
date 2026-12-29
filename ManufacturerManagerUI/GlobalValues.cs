@@ -9,6 +9,7 @@ public static class GlobalValues
     public static string HelpDocumentsEndpoint { get; set; } = "api/HelpDocument";
     public static string ManufacturersEndpoint { get; set; } = "api/Manufacturer";
     public static string ModelsEndpoint { get; set; } = "api/Model";
+    public static string RagAIEndpoint { get; set; } = "api/RagAI";
 
     public static int SelectValue = 0;
 

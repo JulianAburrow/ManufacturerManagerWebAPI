@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Handlers;
+﻿namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufacturerHandler
 {

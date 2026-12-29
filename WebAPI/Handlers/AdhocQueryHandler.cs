@@ -1,6 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 
-namespace WebAPI.Handlers;
+namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class AdhocQueryHandler(IConfiguration configuration) : IAdhocQueryHandler
 {

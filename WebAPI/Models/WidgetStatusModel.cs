@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Models;
+﻿namespace ManufacturerManagerBusinessLayer.Models;
 
 public class WidgetStatusModel
 {

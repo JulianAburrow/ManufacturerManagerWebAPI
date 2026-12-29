@@ -1,6 +1,6 @@
-﻿using WebAPI.Configuration;
+﻿using ManufacturerManagerBusinessLayer.Configuration;
 
-namespace WebAPI.Data;
+namespace ManufacturerManagerBusinessLayer.Data;
 
 public class ManufacturerManagerDbContext(DbContextOptions<ManufacturerManagerDbContext> options) : DbContext(options)
 {

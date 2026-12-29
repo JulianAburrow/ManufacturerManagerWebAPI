@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Enums;
+﻿namespace ManufacturerManagerBusinessLayer.Enums;
 
 public enum StatusesEnum
 {

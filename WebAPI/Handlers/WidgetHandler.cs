@@ -1,6 +1,6 @@
 ﻿
 
-namespace WebAPI.Handlers;
+namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandler
 {

@@ -1,6 +1,7 @@
-﻿using System.Formats.Asn1;
+﻿using System.Text;
+using UglyToad.PdfPig;
 
-namespace WebAPI.Handlers;
+namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class HelpDocumentHandler(IWebHostEnvironment env, ICategoryHandler categoryHandler) : IHelpDocumentHandler
 {
@@ -111,15 +112,21 @@ public class HelpDocumentHandler(IWebHostEnvironment env, ICategoryHandler categ
     public async Task<List<string>> GetMatchingFiles(string category)
     {
         string folderPath = Path.Combine("Documents", category);
-        var fileNamesWithPath = Directory.GetFiles(folderPath)
+        var fileNames = Directory.GetFiles(folderPath)
                             .Where(f => Path.GetFileName(f)
                             .Contains(category, StringComparison.OrdinalIgnoreCase))
                             .ToList();
-        var fileNames = new List<string>();
-        foreach (var fileNameWithPath in fileNamesWithPath)
-        {
-            fileNames.Add(Path.GetFileName(fileNameWithPath));
-        }
         return fileNames;
+    }
+
+    public string ExtractTextFromPdf(string filePath)
+    {
+        using var pdf = PdfDocument.Open(filePath);
+        var text = new StringBuilder();
+        foreach (var page in pdf.GetPages())
+        {
+            text.AppendLine(page.Text);
+        }
+        return text.ToString();
     }
 }
