@@ -1,6 +1,6 @@
 ﻿using ManufacturerManagerBusinessLayer.Interfaces;
 
-namespace WebAPI.Controllers;
+namespace ManufacturerManagerBusinessLayer.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]

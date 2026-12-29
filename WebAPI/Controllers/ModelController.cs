@@ -1,7 +1,7 @@
 ﻿using ManufacturerManagerBusinessLayer.Interfaces;
 using ManufacturerManagerBusinessLayer.Models.Ollama;
 
-namespace WebAPI.Controllers;
+namespace ManufacturerManagerBusinessLayer.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]

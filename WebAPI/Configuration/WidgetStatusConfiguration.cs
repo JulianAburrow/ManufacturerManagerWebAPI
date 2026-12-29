@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Configuration;
+﻿namespace ManufacturerManagerBusinessLayer.Configuration;
 
 public class WidgetStatusConfiguration : IEntityTypeConfiguration<WidgetStatusModel>
 {

@@ -1,5 +1,5 @@
 ﻿
-namespace WebAPI.Handlers;
+namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class ColourJustificationHandler(ManufacturerManagerDbContext context) : IColourJustificationHandler
 {

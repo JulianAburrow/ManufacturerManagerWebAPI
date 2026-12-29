@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Components.Forms;
-
-namespace WebAPI.Controllers;
+﻿namespace ManufacturerManagerBusinessLayer.Controllers;
 
 [Route("api/[Controller]")]
 [ApiController]
@@ -66,5 +64,19 @@ public class HelpDocumentController(IHelpDocumentHandler helpDocumentHandler) : 
         return File(
             stream,
             "application/pdf");
+    }
+
+    [Authorize(Policy = Permissions.CanView)]
+    [HttpGet("{category}")]
+    public async Task<ActionResult<List<string>>> GetMatchingHelpFiles(string category)
+    {
+        if (string.IsNullOrWhiteSpace(category))
+        {
+            return BadRequest("A document category is required.");
+        }
+
+        var files = await _helpDocumentHandler.GetMatchingFiles(category);
+
+        return Ok(files);
     }
 }

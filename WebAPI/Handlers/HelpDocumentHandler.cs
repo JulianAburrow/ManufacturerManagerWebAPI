@@ -1,4 +1,7 @@
-﻿namespace WebAPI.Handlers;
+﻿using System.Text;
+using UglyToad.PdfPig;
+
+namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class HelpDocumentHandler(IWebHostEnvironment env, ICategoryHandler categoryHandler) : IHelpDocumentHandler
 {
@@ -104,5 +107,26 @@ public class HelpDocumentHandler(IWebHostEnvironment env, ICategoryHandler categ
     private static string GetFileNameWithoutExtension(string fileName)
     {
         return fileName.Substring(0, fileName.LastIndexOf("."));
+    }
+
+    public async Task<List<string>> GetMatchingFiles(string category)
+    {
+        string folderPath = Path.Combine("Documents", category);
+        var fileNames = Directory.GetFiles(folderPath)
+                            .Where(f => Path.GetFileName(f)
+                            .Contains(category, StringComparison.OrdinalIgnoreCase))
+                            .ToList();
+        return fileNames;
+    }
+
+    public string ExtractTextFromPdf(string filePath)
+    {
+        using var pdf = PdfDocument.Open(filePath);
+        var text = new StringBuilder();
+        foreach (var page in pdf.GetPages())
+        {
+            text.AppendLine(page.Text);
+        }
+        return text.ToString();
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Handlers;
+﻿namespace ManufacturerManagerBusinessLayer.Handlers;
 
 public class CategoryHandler(ManufacturerManagerDbContext context) : ICategoryHandler
 {

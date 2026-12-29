@@ -2,8 +2,8 @@
 global using Microsoft.EntityFrameworkCore;
 global using Moq;
 global using Shared.DTOs;
-global using WebAPI.Controllers;
-global using WebAPI.Data;
-global using WebAPI.Handlers;
-global using WebAPI.Interfaces;
-global using WebAPI.Models;
+global using ManufacturerManagerBusinessLayer.Controllers;
+global using ManufacturerManagerBusinessLayer.Data;
+global using ManufacturerManagerBusinessLayer.Handlers;
+global using ManufacturerManagerBusinessLayer.Interfaces;
+global using ManufacturerManagerBusinessLayer.Models;
