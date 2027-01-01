@@ -9,7 +9,7 @@ public static class ServiceExtensions
 {
     public static void ConfigureSqlConnections(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<ManufacturerManagerDbContext>(
+        services.AddDbContextFactory<ManufacturerManagerDbContext>(
             options =>
                 options.UseSqlServer(
                     configuration.GetConnectionString("ManufacturerManager")));

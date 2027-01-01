@@ -2,13 +2,12 @@
 
 namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandler
+public class WidgetHandler(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : IWidgetHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-    
     public async Task<ActionResult> CreateWidgetAsync(WidgetDTO widgetDTO)
     {
-        if (_context.Widgets.Any(w => w.Name == widgetDTO.Name))
+        await using var context = await contextFactory.CreateDbContextAsync();
+        if (await context.Widgets.AnyAsync(w => w.Name == widgetDTO.Name))
         {
             return new ConflictObjectResult("A widget with the same name already exists.");
         }
@@ -27,8 +26,8 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
         try
         {
-            _context.Widgets.Add(widget);
-            await _context.SaveChangesAsync();
+            context.Widgets.Add(widget);
+            await context.SaveChangesAsync();
             widgetDTO.WidgetId = widget.WidgetId;
             return new CreatedResult($"/api/widgets/{widget.WidgetId}", widgetDTO);
         }
@@ -40,7 +39,8 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
     public async Task<WidgetDTO?> GetWidgetAsync(int id)
     {
-        var widget = await _context.Widgets
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widget = await context.Widgets
             .Include(w => w.Manufacturer)
             .Include(w => w.Colour)
             .Include(w => w.ColourJustification)
@@ -72,7 +72,8 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
     public async Task<List<WidgetDTO>> GetWidgetsAsync()
     {
-        var widgets = await _context.Widgets
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widgets = await context.Widgets
             .Include(w => w.Manufacturer)
             .Include(w => w.Status)
             .OrderBy(w => w.Name)
@@ -98,7 +99,8 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
     public async Task<List<WidgetDTO>> GetWidgetsForColourAsync(int colourId)
     {
-        var widgets = await _context.Widgets
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widgets = await context.Widgets
             .Include(w => w.Colour)
             .AsNoTracking()
             .Where(w => w.ColourId == colourId)
@@ -118,7 +120,8 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
     public async Task<List<WidgetDTO>> GetWidgetsForColourJustificationAsync(int colourJustificationId)
     {
-        var widgets = await _context.Widgets
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widgets = await context.Widgets
             .Include(w => w.Colour)
             .AsNoTracking()
             .Where(w => w.ColourJustificationId == colourJustificationId)
@@ -138,7 +141,8 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
     public async Task<List<WidgetDTO>> GetWidgetsForManufacturerAsync(int manufacturerId)
     {
-        var widgets = await _context.Widgets
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widgets = await context.Widgets
             .Include(w => w.Manufacturer)
             .AsNoTracking()
             .Where(w => w.ManufacturerId == manufacturerId)
@@ -159,8 +163,9 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
 
     public async Task<ActionResult> UpdateWidgetAsync(int id, WidgetDTO widgetDTO)
     {
-        var widgetToUpdate = _context.Widgets
-            .FirstOrDefault(w => w.WidgetId == id);
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widgetToUpdate = await context.Widgets
+            .FirstOrDefaultAsync(w => w.WidgetId == id);
 
         if (widgetToUpdate is null)
         {
@@ -176,14 +181,14 @@ public class WidgetHandler(ManufacturerManagerDbContext context) : IWidgetHandle
         widgetToUpdate.RetailPrice = widgetDTO.RetailPrice;
         widgetToUpdate.StockLevel = widgetDTO.StockLevel;
 
-        if (_context.Widgets.Any(w => w.Name == widgetToUpdate.Name && w.WidgetId != id))
+        if (await context.Widgets.AnyAsync(w => w.Name == widgetToUpdate.Name && w.WidgetId != id))
         {
             return new ConflictObjectResult("A widget with this name already exists.");
         }
 
         try
         {
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return new NoContentResult();
         }
         catch (Exception ex)

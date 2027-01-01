@@ -1,12 +1,12 @@
 ﻿namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class CategoryHandler(ManufacturerManagerDbContext context) : ICategoryHandler
+public class CategoryHandler(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : ICategoryHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-
     public async Task<ActionResult> CreateCategoryAsync(CategoryDTO categoryDTO)
     {
-        if (_context.Categories.Any(c => c.Name == categoryDTO.Name))
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        if (await context.Categories.AnyAsync(c => c.Name == categoryDTO.Name))
         {
             return new ConflictObjectResult("A category with the same name already exists.");
         }
@@ -18,8 +18,8 @@ public class CategoryHandler(ManufacturerManagerDbContext context) : ICategoryHa
 
         try
         {
-            _context.Categories.Add(category);
-            await _context.SaveChangesAsync();
+            context.Categories.Add(category);
+            await context.SaveChangesAsync();
             categoryDTO.CategoryId = category.CategoryId;
             return new CreatedResult($"/api/categories/{category.CategoryId}", categoryDTO);
         }
@@ -31,7 +31,9 @@ public class CategoryHandler(ManufacturerManagerDbContext context) : ICategoryHa
 
     public async Task<List<CategoryDTO>> GetCategoriesAsync()
     {
-        var categories = await _context.Categories
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        var categories = await context.Categories
             .OrderBy(c => c.Name)
             .AsNoTracking()
             .ToListAsync();
@@ -52,7 +54,9 @@ public class CategoryHandler(ManufacturerManagerDbContext context) : ICategoryHa
 
     public async Task<CategoryDTO?> GetCategoryAsync(int id)
     {
-        var category = await _context.Categories
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        var category = await context.Categories
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.CategoryId == id);
 
@@ -72,24 +76,26 @@ public class CategoryHandler(ManufacturerManagerDbContext context) : ICategoryHa
 
     public async Task<ActionResult> UpdateCategoryAsync(int id, CategoryDTO categoryDTO)
     {
-        var categegoryToUpdate = await _context.Categories
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        var categoryToUpdate = await context.Categories
             .FirstOrDefaultAsync(c => c.CategoryId == id);
 
-        if (categegoryToUpdate is null)
+        if (categoryToUpdate is null)
         {
             return new NotFoundObjectResult($"No category with this id could be found.");
         }
 
-        categegoryToUpdate.Name = categoryDTO.Name;
+        categoryToUpdate.Name = categoryDTO.Name;
 
-        if (_context.Categories.Any(c => c.Name == categegoryToUpdate.Name && c.CategoryId != id))
+        if (await context.Categories.AnyAsync(c => c.Name == categoryToUpdate.Name && c.CategoryId != id))
         {
             return new ConflictObjectResult("A category with this name already exists.");
         }
 
         try
         {
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return new NoContentResult();
         }
         catch (Exception ex)

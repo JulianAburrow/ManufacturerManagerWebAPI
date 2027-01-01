@@ -1,13 +1,12 @@
 ﻿
 namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class WidgetStatusHandler(ManufacturerManagerDbContext context) : IWidgetStatusHandler
+public class WidgetStatusHandler(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : IWidgetStatusHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-
     public async Task<List<WidgetStatusDTO>> GetWidgetStatusesAsync()
     {
-        var widgetStatuses = await _context.WidgetStatuses
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var widgetStatuses = await context.WidgetStatuses
             .OrderBy(s => s.StatusName)
             .AsNoTracking()
             .ToListAsync();

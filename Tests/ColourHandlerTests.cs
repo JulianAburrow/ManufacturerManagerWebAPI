@@ -2,8 +2,9 @@ namespace Tests;
 
 public class ColourHandlerTests
 {
-    private readonly ColourHandler _handler;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
     private readonly ManufacturerManagerDbContext _context;
+    private readonly ColourHandler _handler;
 
     private const string Colour1 = "Red";
     private const string Colour2 = "Blue";
@@ -12,8 +13,9 @@ public class ColourHandlerTests
 
     public ColourHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new ColourHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _context = _factory.CreateDbContext();
+        _handler = new ColourHandler(_factory);
     }
 
     [Fact]
@@ -21,14 +23,15 @@ public class ColourHandlerTests
     {
         await RemoveAllColoursFromContext();
 
-        _context.Colours.AddRange(new List<ColourModel>
+        await using var context = await _factory.CreateDbContextAsync();
+        context.Colours.AddRange(new List<ColourModel>
         {
             new() { Name = Colour1 },
             new() { Name = Colour2 },
             new() { Name = Colour3 },
             new() { Name = Colour4 },
         });
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
         var result = await _handler.GetColoursAsync();
 
@@ -123,7 +126,8 @@ public class ColourHandlerTests
 
         Assert.IsType<NoContentResult>(result);
 
-        var updated = await _context.Colours.FindAsync(createdColour.ColourId);
+        await using var verificationContext = await _factory.CreateDbContextAsync();
+        var updated = await verificationContext.Colours.FindAsync(createdColour.ColourId);
         Assert.NotNull(updated);
         Assert.Equal(Colour2, updated.Name);
     }
