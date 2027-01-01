@@ -2,8 +2,8 @@
 
 public class CategoryHandlerTests
 {
-    private readonly CategoryHandler _handler;
-    private readonly ManufacturerManagerDbContext _context;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
+    private readonly ICategoryHandler _handler;
 
     private const string Category1 = "Category1";
     private const string Category2 = "Category2";
@@ -12,8 +12,8 @@ public class CategoryHandlerTests
 
     public CategoryHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new CategoryHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _handler = new CategoryHandler(_factory);
     }
 
     [Fact]
@@ -21,14 +21,17 @@ public class CategoryHandlerTests
     {
         await RemoveAllCategoriesFromContext();
 
-        _context.Categories.AddRange(new List<CategoryModel>
+        await using (var context = await _factory.CreateDbContextAsync())
         {
-            new() { Name = Category1 },
-            new() { Name = Category2 },
-            new() { Name = Category3 },
-            new() { Name = Category4 },
-        });
-        await _context.SaveChangesAsync();
+            context.Categories.AddRange(new List<CategoryModel>
+            {
+                new() { Name = Category1 },
+                new() { Name = Category2 },
+                new() { Name = Category3 },
+                new() { Name = Category4 },
+            });
+            await context.SaveChangesAsync();
+        }
 
         var result = await _handler.GetCategoriesAsync();
 
@@ -44,10 +47,15 @@ public class CategoryHandlerTests
     public async Task GetCategory_GetsCorrectCategory()
     {
         await RemoveAllCategoriesFromContext();
-        var category = new CategoryModel { Name = Category1 };
-        _context.Categories.Add(category);
 
-        await _context.SaveChangesAsync();
+        var category = new CategoryModel { Name = Category1 };
+
+        await using (var context = await _factory.CreateDbContextAsync())
+        {
+            context.Categories.Add(category);
+
+            await context.SaveChangesAsync();
+        }
 
         var result = await _handler.GetCategoryAsync(category.CategoryId);
 
@@ -65,7 +73,7 @@ public class CategoryHandlerTests
     }
 
     [Fact]
-    public async Task CreateCategory_ReturnsCreatedresult_WhenCategoryDoesNotAlreadyExist()
+    public async Task CreateCategory_ReturnsCreatedResult_WhenCategoryDoesNotAlreadyExist()
     {
         await RemoveAllCategoriesFromContext();
 
@@ -74,11 +82,13 @@ public class CategoryHandlerTests
             Name = Category1
         };
 
+        await using var context = await _factory.CreateDbContextAsync();
+
         var result = await _handler.CreateCategoryAsync(categoryDTO);
 
         var createdResult = Assert.IsType<CreatedResult>(result);
 
-        var createdCategory = await _context.Categories
+        var createdCategory = await context.Categories
             .FirstOrDefaultAsync(c => c.Name == Category1);
 
         Assert.NotNull(createdCategory);
@@ -90,8 +100,10 @@ public class CategoryHandlerTests
     {
         await RemoveAllCategoriesFromContext();
 
-        _context.Categories.Add(new CategoryModel { Name = Category1 });
-        await _context.SaveChangesAsync();
+        await using var context = await _factory.CreateDbContextAsync();
+
+        context.Categories.Add(new CategoryModel { Name = Category1 });
+        await context.SaveChangesAsync();
 
         var newCategory = new CategoryDTO { Name = Category1 };
 
@@ -105,18 +117,21 @@ public class CategoryHandlerTests
     {
         await RemoveAllCategoriesFromContext();
 
-        _context.Categories.Add(new CategoryModel { Name = Category1 });
-        await _context.SaveChangesAsync();
+        await using var context = await _factory.CreateDbContextAsync();
 
-        var createdCategory = await _context.Categories
+        context.Categories.Add(new CategoryModel { Name = Category1 });
+        await context.SaveChangesAsync();
+
+        var createdCategory = await context.Categories
             .FirstOrDefaultAsync(c => c.Name == Category1);
         Assert.NotNull(createdCategory);
 
         var result = await _handler.UpdateCategoryAsync(createdCategory.CategoryId, new CategoryDTO { Name = Category2 });
-        
+
         Assert.IsType<NoContentResult>(result);
 
-        var updated = await _context.Categories.FindAsync(createdCategory.CategoryId);
+        await using var verificationContext = await _factory.CreateDbContextAsync();
+        var updated = await verificationContext.Categories.FindAsync(createdCategory.CategoryId);
         Assert.NotNull(updated);
         Assert.Equal(Category2, updated.Name);
     }
@@ -133,15 +148,17 @@ public class CategoryHandlerTests
     {
         await RemoveAllCategoriesFromContext();
 
-        _context.Categories.AddRange(new List<CategoryModel>
+        await using var context = await _factory.CreateDbContextAsync();
+
+        context.Categories.AddRange(new List<CategoryModel>
         {
             new() { Name = Category1 },
             new() { Name = Category2 },
         });
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
 
-        var createdCategory = await _context.Categories
+        var createdCategory = await context.Categories
             .FirstOrDefaultAsync(c => c.Name == Category1);
         Assert.NotNull(createdCategory);
 
@@ -152,7 +169,8 @@ public class CategoryHandlerTests
 
     private async Task RemoveAllCategoriesFromContext()
     {
-        _context.Categories.RemoveRange(_context.Categories);
-        await _context.SaveChangesAsync();
+        await using var context = await _factory.CreateDbContextAsync();
+        context.Categories.RemoveRange(context.Categories);
+        await context.SaveChangesAsync();
     }
 }

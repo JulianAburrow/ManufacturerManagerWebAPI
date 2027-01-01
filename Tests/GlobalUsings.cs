@@ -1,9 +1,10 @@
-﻿global using Microsoft.AspNetCore.Mvc;
-global using Microsoft.EntityFrameworkCore;
-global using Moq;
-global using Shared.DTOs;
-global using ManufacturerManagerBusinessLayer.Controllers;
+﻿global using ManufacturerManagerBusinessLayer.Controllers;
 global using ManufacturerManagerBusinessLayer.Data;
 global using ManufacturerManagerBusinessLayer.Handlers;
 global using ManufacturerManagerBusinessLayer.Interfaces;
 global using ManufacturerManagerBusinessLayer.Models;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.EntityFrameworkCore;
+global using Moq;
+global using Shared.DTOs;
+global using Tests.Helpers;

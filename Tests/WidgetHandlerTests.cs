@@ -2,6 +2,7 @@
 
 public class WidgetHandlerTests
 {
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
     private readonly WidgetHandler _handler;
     private readonly ManufacturerManagerDbContext _context;
 
@@ -60,8 +61,9 @@ public class WidgetHandlerTests
 
     public WidgetHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new WidgetHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _context = _factory.CreateDbContext();
+        _handler = new WidgetHandler(_factory);
     }
 
 

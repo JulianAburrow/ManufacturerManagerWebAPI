@@ -1,12 +1,11 @@
 ﻿namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufacturerHandler
+public class ManufacturerHandler(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : IManufacturerHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-
     public async Task<ActionResult> CreateManufacturerAsync(ManufacturerDTO manufacturerDTO)
     {
-        if (_context.Manufacturers.Any(m => m.Name == manufacturerDTO.Name))
+        await using var context = await contextFactory.CreateDbContextAsync();
+        if (await context.Manufacturers.AnyAsync(m => m.Name == manufacturerDTO.Name))
         {
             return new ConflictObjectResult("A manufacturer with the same name already exists.");
         }
@@ -19,8 +18,8 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
 
         try
         {
-            _context.Manufacturers.Add(manufacturer);
-            await _context.SaveChangesAsync();
+            context.Manufacturers.Add(manufacturer);
+            await context.SaveChangesAsync();
             manufacturerDTO.ManufacturerId = manufacturer.ManufacturerId;
             return new CreatedResult($"/api/manufacturers/{manufacturer.ManufacturerId}", manufacturerDTO);
         }
@@ -32,7 +31,8 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
 
     public async Task<ManufacturerDTO?> GetManufacturerAsync(int id)
     {
-        var manufacturer = await _context.Manufacturers
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var manufacturer = await context.Manufacturers
             .Include(m => m.Widgets)
             .Include(m => m.Status)
             .AsNoTracking()
@@ -57,7 +57,8 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
 
     public async Task<List<ManufacturerDTO>> GetManufacturersAsync()
     {
-        var manufacturers = await _context.Manufacturers
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var manufacturers = await context.Manufacturers
             .Include(m => m.Widgets)
             .Include(m => m.Status)
             .OrderBy(m => m.Name)
@@ -83,7 +84,8 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
 
     public async Task<ActionResult> UpdateManufacturerAsync(int id, ManufacturerDTO manufacturerDTO)
     {
-        var manufacturerToUpdate = await _context.Manufacturers
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var manufacturerToUpdate = await context.Manufacturers
             .FindAsync(id);
 
         if (manufacturerToUpdate is null)
@@ -94,15 +96,16 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
         manufacturerToUpdate.Name = manufacturerDTO.Name;
         manufacturerToUpdate.StatusId = manufacturerDTO.StatusId;
 
-        if (_context.Manufacturers.Any(m => m.Name == manufacturerDTO.Name && m.ManufacturerId != id))
+        if (await context.Manufacturers.AnyAsync(m => m.Name == manufacturerDTO.Name && m.ManufacturerId != id))
         {
             return new ConflictObjectResult("A manufacturer with the same name already exists.");
         }
 
         if (manufacturerToUpdate.StatusId == (int) StatusesEnum.Inactive)
         {
-            var widgets = _context.Widgets
-                .Where(w => w.ManufacturerId == manufacturerToUpdate.ManufacturerId);
+            var widgets = await context.Widgets
+                .Where(w => w.ManufacturerId == manufacturerToUpdate.ManufacturerId)
+                .ToListAsync();
             foreach (var widget in widgets)
             {
                 widget.StatusId = (int) StatusesEnum.Inactive;
@@ -111,7 +114,7 @@ public class ManufacturerHandler(ManufacturerManagerDbContext context) : IManufa
 
         try
         {
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return new NoContentResult();
         }
         catch (Exception ex)

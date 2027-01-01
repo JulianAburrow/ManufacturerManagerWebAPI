@@ -2,15 +2,15 @@
 
 public static class Shared
 {
-    public static ManufacturerManagerDbContext GetInMemoryDbContext()
+    public static IDbContextFactory<ManufacturerManagerDbContext> GetInMemoryDbContext()
     {
-        var options = new DbContextOptionsBuilder<ManufacturerManagerDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+        var options = BuildOptions();
+        return new TestDbContextFactory(options);
+    }
+
+    private static DbContextOptions<ManufacturerManagerDbContext> BuildOptions() =>
+        new DbContextOptionsBuilder<ManufacturerManagerDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
-        var context = new ManufacturerManagerDbContext(options);
-        context.Database.EnsureCreated();
-
-        return context;
-    }
 }

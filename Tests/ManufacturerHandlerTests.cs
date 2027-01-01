@@ -2,8 +2,9 @@
 
 public class ManufacturerHandlerTests
 {
-    private readonly ManufacturerHandler _handler;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
     private readonly ManufacturerManagerDbContext _context;
+    private readonly ManufacturerHandler _handler;
 
     private const string ManufacturerName1 = "ManufacturerName1";
     private const string ManufacturerName2 = "ManufacturerName2";
@@ -33,8 +34,9 @@ public class ManufacturerHandlerTests
 
     public ManufacturerHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new ManufacturerHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _context = _factory.CreateDbContext();
+        _handler = new ManufacturerHandler(_factory);
     }
 
     [Fact]

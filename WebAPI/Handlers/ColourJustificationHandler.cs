@@ -1,13 +1,12 @@
 ﻿
 namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class ColourJustificationHandler(ManufacturerManagerDbContext context) : IColourJustificationHandler
+public class ColourJustificationHandler(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : IColourJustificationHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-
     public async Task<ActionResult> CreateColourJustificationAsync(ColourJustificationDTO colourJustificationDTO)
     {
-        if (_context.ColourJustifications.Any(c => c.Justification == colourJustificationDTO.Justification))
+        await using var context = await contextFactory.CreateDbContextAsync();
+        if (await context.ColourJustifications.AnyAsync(c => c.Justification == colourJustificationDTO.Justification))
         {
             return new ConflictObjectResult("A colour justification with this justification already exists.");
         }
@@ -19,8 +18,8 @@ public class ColourJustificationHandler(ManufacturerManagerDbContext context) : 
 
         try
         {
-            _context.ColourJustifications.Add(colourJustification);
-            await _context.SaveChangesAsync();
+            context.ColourJustifications.Add(colourJustification);
+            await context.SaveChangesAsync();
             colourJustificationDTO.ColourJustificationId = colourJustification.ColourJustificationId;
             return new CreatedResult($"/api/colourjustifications/{colourJustification.ColourJustificationId}", colourJustificationDTO);
         }
@@ -32,7 +31,9 @@ public class ColourJustificationHandler(ManufacturerManagerDbContext context) : 
 
     public async Task<ColourJustificationDTO?> GetColourJustificationAsync(int id)
     {
-        var colourJustification = await _context.ColourJustifications
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        var colourJustification = await context.ColourJustifications
             .Include(c => c.Widgets)
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.ColourJustificationId == id);
@@ -54,7 +55,8 @@ public class ColourJustificationHandler(ManufacturerManagerDbContext context) : 
 
     public async Task<List<ColourJustificationDTO>> GetColourJustificationsAsync()
     {
-        var colourJustifications = await _context.ColourJustifications
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var colourJustifications = await context.ColourJustifications
             .Include(c => c.Widgets)
             .OrderBy(c => c.Justification)
             .AsNoTracking()
@@ -77,7 +79,8 @@ public class ColourJustificationHandler(ManufacturerManagerDbContext context) : 
 
     public async Task<ActionResult> UpdateColourJustificationAsync(int id, ColourJustificationDTO colourJustificationDTO)
     {
-        var colourJustificationToUpdate = await _context.ColourJustifications
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var colourJustificationToUpdate = await context.ColourJustifications
             .FirstOrDefaultAsync(c => c.ColourJustificationId == id);
 
         if (colourJustificationToUpdate is null)
@@ -87,14 +90,14 @@ public class ColourJustificationHandler(ManufacturerManagerDbContext context) : 
 
         colourJustificationToUpdate.Justification = colourJustificationDTO.Justification;
 
-        if (_context.ColourJustifications.Any(c => c.ColourJustificationId != id && c.Justification == colourJustificationDTO.Justification))
+        if (await context.ColourJustifications.AnyAsync(c => c.ColourJustificationId != id && c.Justification == colourJustificationDTO.Justification))
         {
             return new ConflictObjectResult("A colour justification with this justification already exists.");
         }
 
         try
         {
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return new NoContentResult();
         }
         catch (Exception ex)

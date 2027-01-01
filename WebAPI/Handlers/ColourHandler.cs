@@ -1,12 +1,13 @@
 ﻿namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class ColourHandler(ManufacturerManagerDbContext context) : IColourHandler
+public class ColourHandler(IDbContextFactory<ManufacturerManagerDbContext> factory) : IColourHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory = factory;
 
     public async Task<ActionResult> CreateColourAsync(ColourDTO colourDTO)
     {
-        if (_context.Colours.Any(c => c.Name == colourDTO.Name))
+        await using var context = await _factory.CreateDbContextAsync();
+        if (await context.Colours.AnyAsync(c => c.Name == colourDTO.Name))
         {
             return new ConflictObjectResult("A colour with the same name already exists.");
         }
@@ -18,8 +19,8 @@ public class ColourHandler(ManufacturerManagerDbContext context) : IColourHandle
 
         try
         {
-            _context.Colours.Add(colour);
-            await _context.SaveChangesAsync();
+            context.Colours.Add(colour);
+            await context.SaveChangesAsync();
             colourDTO.ColourId = colour.ColourId;
             return new CreatedResult($"/api/colours/{colour.ColourId}", colourDTO);
         }
@@ -31,7 +32,8 @@ public class ColourHandler(ManufacturerManagerDbContext context) : IColourHandle
 
     public async Task<ColourDTO?> GetColourAsync(int id)
     {
-        var colour = await _context.Colours
+        await using var context = await _factory.CreateDbContextAsync();
+        var colour = await context.Colours
             .Include(c => c.Widgets)
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.ColourId == id);
@@ -53,7 +55,8 @@ public class ColourHandler(ManufacturerManagerDbContext context) : IColourHandle
 
     public async Task<List<ColourDTO>> GetColoursAsync()
     {
-        var colours = await _context.Colours
+        await using var context = await _factory.CreateDbContextAsync();
+        var colours = await context.Colours
             .Include(c => c.Widgets)
             .OrderBy(c => c.Name)
             .AsNoTracking()
@@ -76,7 +79,8 @@ public class ColourHandler(ManufacturerManagerDbContext context) : IColourHandle
 
     public async Task<ActionResult> UpdateColourAsync(int id, ColourDTO colourDTO)
     {
-        var colourToUpdate = await _context.Colours
+        await using var context = await _factory.CreateDbContextAsync();
+        var colourToUpdate = await context.Colours
             .FirstOrDefaultAsync(c => c.ColourId == id);
 
         if (colourToUpdate is null)
@@ -86,14 +90,14 @@ public class ColourHandler(ManufacturerManagerDbContext context) : IColourHandle
 
         colourToUpdate.Name = colourDTO.Name;
 
-        if (_context.Colours.Any(c => c.Name == colourToUpdate.Name && c.ColourId != id))
+        if (await context.Colours.AnyAsync(c => c.Name == colourToUpdate.Name && c.ColourId != id))
         {
             return new ConflictObjectResult("A colour with this name already exists");
         }
 
         try
         {
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return new NoContentResult();
         }
         catch (Exception ex)

@@ -1,13 +1,12 @@
 ﻿
 namespace ManufacturerManagerBusinessLayer.Handlers;
 
-public class ManufacturerStatusHandler(ManufacturerManagerDbContext context) : IManufacturerStatusHandler
+public class ManufacturerStatusHandler(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : IManufacturerStatusHandler
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-
     public async Task<List<ManufacturerStatusDTO>> GetManufacturerStatusesAsync()
     {
-        var manufacturerStatuses = await _context.ManufacturerStatuses
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var manufacturerStatuses = await context.ManufacturerStatuses
             .OrderBy(s => s.StatusName)
             .AsNoTracking()
             .ToListAsync();

@@ -2,14 +2,13 @@
 
 [Route("api/[controller]")]
 [ApiController]
-public class SearchController(ManufacturerManagerDbContext context) : ControllerBase
+public class SearchController(IDbContextFactory<ManufacturerManagerDbContext> contextFactory) : ControllerBase
 {
-    private readonly ManufacturerManagerDbContext _context = context;
-
     [HttpGet("searchmanufacturers")]
     public async Task<ActionResult<List<ManufacturerDTO>>> SearchManufacturers(ManufacturerDTO manufacturerDTO)
     {
-        var manufacturerResults = await _context.Manufacturers
+        await using var context = await contextFactory.CreateDbContextAsync();
+        var manufacturerResults = await context.Manufacturers
             .Include(m => m.Widgets)
             .Include(m => m.Status)
             .OrderBy(m => m.Name)

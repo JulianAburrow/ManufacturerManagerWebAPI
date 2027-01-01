@@ -4,8 +4,9 @@ namespace Tests;
 
 public class ColourJustificationHandlerTests
 {
-    private readonly ColourJustificationHandler _handler;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
     private readonly ManufacturerManagerDbContext _context;
+    private readonly ColourJustificationHandler _handler;
 
     private const string Justification1 = "A reason";
     private const string Justification2 = "C reason";
@@ -14,8 +15,9 @@ public class ColourJustificationHandlerTests
 
     public ColourJustificationHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new ColourJustificationHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _context = _factory.CreateDbContext();
+        _handler = new ColourJustificationHandler(_factory);
     }
 
     [Fact]
@@ -106,7 +108,8 @@ public class ColourJustificationHandlerTests
 
         Assert.IsType<NoContentResult>(result);
 
-        var updated = await _context.ColourJustifications.FindAsync(createdColourJustification.ColourJustificationId);
+        await using var verificationContext = await _factory.CreateDbContextAsync();
+        var updated = await verificationContext.ColourJustifications.FindAsync(createdColourJustification.ColourJustificationId);
         Assert.NotNull(updated);
         Assert.Equal(Justification2, updated!.Justification);
     }

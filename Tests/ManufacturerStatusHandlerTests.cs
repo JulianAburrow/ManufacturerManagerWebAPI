@@ -2,13 +2,15 @@
 
 public class ManufacturerStatusHandlerTests
 {
-    private readonly ManufacturerStatusHandler _handler;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
     private readonly ManufacturerManagerDbContext _context;
+    private readonly ManufacturerStatusHandler _handler;
 
     public ManufacturerStatusHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new ManufacturerStatusHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _context = _factory.CreateDbContext();
+        _handler = new ManufacturerStatusHandler(_factory);
     }
 
     [Fact]

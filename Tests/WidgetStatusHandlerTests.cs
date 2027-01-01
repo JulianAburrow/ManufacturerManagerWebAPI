@@ -3,13 +3,15 @@ namespace Tests;
 
 public class WidgetStatusHandlerTests
 {
-    private readonly WidgetStatusHandler _handler;
+    private readonly IDbContextFactory<ManufacturerManagerDbContext> _factory;
     private readonly ManufacturerManagerDbContext _context;
+    private readonly WidgetStatusHandler _handler;
 
     public WidgetStatusHandlerTests()
     {
-        _context = Shared.GetInMemoryDbContext();
-        _handler = new WidgetStatusHandler(_context);
+        _factory = Shared.GetInMemoryDbContext();
+        _context = _factory.CreateDbContext();
+        _handler = new WidgetStatusHandler(_factory);
     }
 
     [Fact]
